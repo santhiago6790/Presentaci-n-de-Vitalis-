@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Vitalis EPS AI | Healthcare Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #eef2f5;
+            color: #1a2c3e;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar elegante */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0e8ed;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1b7f6e;
+            border-radius: 10px;
+        }
+
+        /* Barra de progreso */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1b7f6e, #2b9c86, #40c9a2);
+            width: 0%;
+            z-index: 1001;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 10px rgba(27,127,110,0.5);
+        }
+
+        /* Botón volver arriba */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 48px;
+            height: 48px;
+            background: #1b7f6e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .scroll-top:hover {
+            background: #0b5e7e;
+            transform: translateY(-3px);
+        }
+
+        /* Menú flotante premium */
+        .floating-menu {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+        .menu-toggle {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(145deg, #0b3b5f, #1b7f6e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1.6rem;
+        }
+        .menu-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        .menu-items {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 12px 0;
+            width: 250px;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(27,127,110,0.2);
+        }
+        .floating-menu.open .menu-items {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .menu-items a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 22px;
+            color: #1a2c3e;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .menu-items a:hover {
+            background: #e6f4f0;
+            color: #1b7f6e;
+        }
+        .menu-items i {
+            width: 24px;
+            color: #1b7f6e;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HERO PREMIUM */
+        .hero {
+            text-align: center;
+            padding: 80px 24px 100px;
+            background: linear-gradient(135deg, #0a2e42 0%, #0e4d42 100%);
+            border-radius: 0 0 60px 60px;
+            margin-bottom: 60px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" opacity="0.05"><path fill="white" d="M100,0 L120,70 L200,80 L140,130 L160,200 L100,160 L40,200 L60,130 L0,80 L80,70 Z"/></svg>');
+            background-size: 60px;
+            background-repeat: repeat;
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff, #b8f0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero .tagline {
+            font-size: 1.25rem;
+            opacity: 0.92;
+            max-width: 600px;
+            margin: 0 auto 24px;
+            font-weight: 400;
+        }
+        .hero .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* SEGMENTOS PREMIUM */
+        .segment {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            margin-bottom: 48px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            scroll-margin-top: 80px;
+            border: 1px solid rgba(27,127,110,0.1);
+        }
+        .segment.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .segment:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 40px -16px rgba(0, 0, 0, 0.15);
+            border-color: rgba(27,127,110,0.2);
+        }
+        .segment-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 28px 36px 16px 36px;
+            border-bottom: 1px solid rgba(27,127,110,0.15);
+        }
+        .segment-icon {
+            font-size: 2rem;
+            background: linear-gradient(145deg, #d9f0ec, #c8e6e0);
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1b7f6e;
+        }
+        .segment-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0a2e42;
+            letter-spacing: -0.01em;
+        }
+        .segment-content {
+            padding: 28px 36px 40px;
+        }
+        .segment-content h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 28px 0 14px 0;
+            color: #0e4d42;
+            border-left: 4px solid #2b9c86;
+            padding-left: 18px;
+        }
+        .segment-content h2:first-of-type {
+            margin-top: 0;
+        }
+        .segment-content p {
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            color: #2c3e44;
+            line-height: 1.65;
+        }
+        .segment-content strong, b {
+            color: #0b5e7e;
+            font-weight: 700;
+        }
+        .segment-content ul, .segment-content ol {
+            margin: 14px 0 20px 28px;
+        }
+        .segment-content li {
+            margin: 10px 0;
+            line-height: 1.65;
+            font-size: 0.95rem;
+        }
+
+        /* Tabla KPIs elegante */
+        .kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 28px 0;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .kpi-table th {
+            background: #0a2e42;
+            color: white;
+            font-weight: 600;
+            padding: 14px 16px;
+            font-size: 0.85rem;
+        }
+        .kpi-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2ece9;
+            font-size: 0.9rem;
+        }
+        .kpi-table tr:last-child td {
+            border-bottom: none;
+        }
+        .semaforo {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .verde { background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
+        .amarillo { background: #f39c12; box-shadow: 0 0 6px #f39c12; }
+
+        /* Ilustraciones */
+        .illu-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin: 32px 0 16px;
+        }
+        .illu-item {
+            flex: 1 1 130px;
+            text-align: center;
+            background: #f8fbfa;
+            border-radius: 24px;
+            padding: 20px 12px;
+            transition: all 0.3s ease;
+            border: 1px solid #e2ece9;
+        }
+        .illu-item:hover {
+            transform: translateY(-5px);
+            background: #ffffff;
+            border-color: #2b9c86;
+        }
+        .illu-item i {
+            font-size: 2.4rem;
+            color: #2b9c86;
+        }
+        .illu-item span {
+            display: block;
+            margin-top: 12px;
+            font-weight: 600;
+            color: #0a2e42;
+            font-size: 0.8rem;
+        }
+        .warning-box {
+            background: linear-gradient(145deg, #fff8f0, #fff2e6);
+            border-left: 4px solid #e67e22;
+            padding: 20px 28px;
+            border-radius: 20px;
+            margin: 28px 0;
+            font-size: 0.9rem;
+        }
+
+        /* Ahorro total */
+        .savings-box {
+            background: linear-gradient(135deg, #0a2e42, #0e4d42);
+            border-radius: 28px;
+            padding: 24px;
+            text-align: center;
+            margin: 28px 0;
+            color: white;
+        }
+        .savings-box h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .savings-box .amount {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        /* Portada final */
+        .portada-final {
+            background: linear-gradient(145deg, #0a2e42 0%, #0e4d42 100%);
+            border-radius: 48px;
+            margin: 48px 0 60px;
+            padding: 50px 40px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: scale(0.96);
+            transition: all 0.7s ease;
+        }
+        .portada-final.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .portada-final h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .portada-final .subtitulo {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 32px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            display: inline-block;
+            padding: 10px 24px;
+        }
+        .estudiantes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 32px 0 28px;
+        }
+        .estudiante-item {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .info-academica {
+            margin-top: 28px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 24px;
+            padding: 20px;
+            font-size: 0.85rem;
+        }
+        footer {
+            text-align: center;
+            padding: 40px 24px;
+            background: #0a1f28;
+            color: #8ba5b0;
+            border-radius: 40px 40px 0 0;
+            margin-top: 40px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 680px) {
+            .container { padding: 0 16px; }
+            .hero { padding: 50px 16px 70px; }
+            .hero h1 { font-size: 2rem; }
+            .segment-header { padding: 20px 24px 12px; gap: 12px; }
+            .segment-title { font-size: 1.3rem; }
+            .segment-content { padding: 20px 24px 32px; }
+            .segment-icon { width: 48px; height: 48px; font-size: 1.6rem; }
+            .kpi-table th, .kpi-table td { padding: 10px 8px; font-size: 0.7rem; }
+            .portada-final { padding: 32px 20px; }
+            .portada-final h1 { font-size: 1.6rem; }
+            .floating-menu { bottom: 20px; right: 20px; }
+            .scroll-top { bottom: 20px; left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></div>
+
+<div class="floating-menu" id="floatingMenu">
+    <div class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </div>
+    <div class="menu-items">
+        <a href="#seg1"><i class="fas fa-bullseye"></i> 1. Objetivo</a>
+        <a href="#seg2"><i class="fas fa-book-open"></i> 2. Marco teórico</a>
+        <a href="#seg3"><i class="fas fa-chalkboard-user"></i> 3. Metodologías</a>
+        <a href="#seg4"><i class="fas fa-microphone-alt"></i> 4. Arquitectura</a>
+        <a href="#seg5"><i class="fas fa-comments"></i> 5. Flujo conversacional</a>
+        <a href="#seg6"><i class="fas fa-chart-simple"></i> 6. KPIs</a>
+        <a href="#seg7"><i class="fas fa-coins"></i> 7. Impacto financiero</a>
+        <a href="#seg8"><i class="fas fa-clipboard-list"></i> 8. Conclusiones</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="hero">
+        <h1>Vitalis EPS AI</h1>
+        <div class="tagline">Asistente virtual 24/7 para una EPS digital colombiana</div>
+        <div class="badge"><i class="fas fa-robot"></i> Inteligencia Artificial en salud · Régimen contributivo y subsidiado</div>
+    </div>
+
+    <!-- SEGMENTO 1 -->
+    <div class="segment" id="seg1">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-bullseye"></i></div>
+            <div class="segment-title">1. Objetivo estratégico</div>
+        </div>
+        <div class="segment-content">
+            <p><strong>Propósito general:</strong> Diseñar, implementar y operar un asistente virtual llamado <strong>Vitalis EPS AI</strong>, canal digital de atención 24/7 para los afiliados de Vitalis EPS, una EPS digital colombiana de régimen contributivo y subsidiado.</p>
+            <h2>🎯 Objetivos específicos</h2>
+            <ul>
+                <li><strong>Atención médica de primer nivel:</strong> Orientar sobre síntomas, detectar urgencias, recomendar cuidados seguros y diferenciar manejo de adultos y niños.</li>
+                <li><strong>Gestión administrativa integral:</strong> Agendar citas, radicar PQRS, tramitar autorizaciones y orientar sobre cómo interponer una tutela.</li>
+                <li><strong>Consultoría en calidad:</strong> Resolver dudas sobre CSAT, TPE, tasa de error, reingreso hospitalario, Six Sigma, DMAIC, PHVA, Ishikawa, Pareto, Lean Healthcare, SOGCS, costos de calidad y glosas.</li>
+                <li><strong>Optimización operativa:</strong> Reducir carga del call center, disminuir tiempos de espera y automatizar trámites repetitivos.</li>
+                <li><strong>Excelencia en satisfacción:</strong> Lograr <strong>CSAT ≥ 95%</strong> en todas las interacciones.</li>
+                <li><strong>Cumplimiento normativo:</strong> Alineado con el SOGCS y normativa colombiana (Decreto 1011 de 2006).</li>
+            </ul>
+            <div class="illu-row">
+                <div class="illu-item"><i class="fas fa-stethoscope"></i><span>Atención médica</span></div>
+                <div class="illu-item"><i class="fas fa-syringe"></i><span>Inyecciones</span></div>
+                <div class="illu-item"><i class="fas fa-user-nurse"></i><span>Enfermeros</span></div>
+                <div class="illu-item"><i class="fas fa-heartbeat"></i><span>Cardiología</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 2 -->
+    <div class="segment" id="seg2">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-book-open"></i></div>
+            <div class="segment-title">2. Marco teórico · Calidad en salud</div>
+        </div>
+        <div class="segment-content">
+            <h2>📖 Calidad Total en Salud</h2>
+            <p>El chatbot se basa en la <strong>Calidad Total</strong>, donde todos los actores trabajan bajo mejora continua para lograr satisfacción del paciente con <strong>defecto cero</strong>.</p>
+            <h2>💰 Costos de calidad y no calidad</h2>
+            <ul>
+                <li><strong>Prevención:</strong> invertir para evitar errores, calibrar el chatbot.</li>
+                <li><strong>Evaluación:</strong> inspeccionar y auditar con encuestas CSAT.</li>
+                <li><strong>Fallas internas:</strong> errores detectados antes de llegar al paciente.</li>
+                <li><strong>Fallas externas:</strong> demandas, tutelas, multas y glosas (los más costosos).</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 3 -->
+    <div class="segment" id="seg3">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-chalkboard-user"></i></div>
+            <div class="segment-title">3. Metodologías de calidad</div>
+        </div>
+        <div class="segment-content">
+            <h2>📊 Six Sigma & DMAIC</h2>
+            <p><strong>Six Sigma:</strong> meta <strong>3.4 defectos por millón</strong>. En Vitalis: <strong>tasa de error ≤ 0.05%</strong>. <strong>DMAIC:</strong> Definir, Medir, Analizar, Mejorar, Controlar.</p>
+            <h2>🐟 Diagrama de Ishikawa</h2>
+            <p>Organiza causas raíz en 6 categorías: mano de obra, método, máquina, medición, medio ambiente y materia prima.</p>
+            <h2>📈 Diagrama de Pareto</h2>
+            <p>Principio 80-20: el <strong>80% de los problemas</strong> se originan en el <strong>20% de las causas</strong>.</p>
+            <h2>🔄 Ciclo PHVA</h2>
+            <p>Planear, Hacer, Verificar, Actuar. Base de la mejora continua.</p>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 4 -->
+    <div class="segment" id="seg4">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-microphone-alt"></i></div>
+            <div class="segment-title">4. Arquitectura y Voz de Vitalis</div>
+        </div>
+        <div class="segment-content">
+            <h2>🗣️ Voz de Vitalis</h2>
+            <p><strong>Empatía médica + Precisión técnica + Calidez humana.</strong> Saluda con nombre, usa términos correctos pero sencillos.</p>
+            <h2>🎭 Estilos de tono</h2>
+            <ul>
+                <li><strong>Urgencias:</strong> directo, llamar al 123.</li>
+                <li><strong>Síntomas leves:</strong> cálido, con seguimiento.</li>
+                <li><strong>Trámites:</strong> ordenado, con radicados.</li>
+                <li><strong>Calidad:</strong> didáctico, con ejemplos.</li>
+            </ul>
+            <div class="warning-box">
+                <i class="fas fa-shield-alt"></i> <strong>Manejo de errores:</strong> transparencia, alternativas, y ante riesgo de suicidio derivación a líneas de emergencia.
+            </div>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 5 -->
+    <div class="segment" id="seg5">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-comments"></i></div>
+            <div class="segment-title">5. Flujo conversacional inteligente</div>
+        </div>
+        <div class="segment-content">
+            <h2>🩺 Síntomas de salud</h2>
+            <p>Escucha sin interrumpir, revisa señales de urgencia. Si hay urgencia → remite a 123. Si no, pregunta duración, intensidad, alergias y da recomendaciones con <strong>medicamento + medidas caseras + señales de alarma</strong>.</p>
+            <h2>📅 Agendamiento de citas</h2>
+            <p>Extrae especialidad/fecha/sede, resume y genera <strong>radicado único</strong>.</p>
+            <h2>📝 PQRS y quejas</h2>
+            <p>Valida inconformidad, genera radicado y pregunta si desea copia a Superintendencia de Salud.</p>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 6: KPIs -->
+    <div class="segment" id="seg6">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-chart-simple"></i></div>
+            <div class="segment-title">6. KPIs · Indicadores clave</div>
+        </div>
+        <div class="segment-content">
+            <table class="kpi-table">
+                <thead><tr><th>Indicador</th><th>Meta</th><th>Estado</th><th>Frecuencia</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>😊 CSAT</strong> (Satisfacción)</td><td>≥ 95%</td><td><span class="semaforo verde"></span> Excelente</td><td>Mensual</td></tr>
+                    <tr><td><strong>⏱️ TPE</strong> (Tiempo espera)</td><td>≤ 15 seg</td><td><span class="semaforo verde"></span> Cumple</td><td>Diario</td></tr>
+                    <tr><td><strong>✅ FCR</strong> (Resolución 1er contacto)</td><td>≥ 85%</td><td><span class="semaforo amarillo"></span> En monitoreo</td><td>Semanal</td></tr>
+                    <tr><td><strong>⚠️ Tasa Error</strong></td><td>≤ 0.05%</td><td><span class="semaforo verde"></span> Controlado</td><td>Diario</td></tr>
+                    <tr><td><strong>🔄 Escalamiento humano</strong></td><td>≤ 15%</td><td><span class="semaforo verde"></span> Óptimo</td><td>Semanal</td></tr>
+                    <tr><td><strong>⭐ NPS</strong></td><td>≥ 70</td><td><span class="semaforo amarillo"></span> En mejora</td><td>Trimestral</td></tr>
+                    <tr><td><strong>📋 Reingreso consultas</strong></td><td>≤ 4.5%</td><td><span class="semaforo verde"></span> Cumple</td><td>Mensual</td></tr>
+                    <tr><td><strong>🌐 Disponibilidad</strong></td><td>≥ 99.5%</td><td><span class="semaforo verde"></span> Garantizada</td><td>Diario</td></tr>
+                </tbody>
+            </table>
+            <div class="illu-row">
+                <div class="illu-item"><i class="fas fa-chart-line"></i><span>Indicadores</span></div>
+                <div class="illu-item"><i class="fas fa-chart-pie"></i><span>Seguimiento</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 7: IMPACTO FINANCIERO -->
+    <div class="segment" id="seg7">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-coins"></i></div>
+            <div class="segment-title">7. Impacto financiero y operativo</div>
+        </div>
+        <div class="segment-content">
+            <h2>🔧 Problemas resueltos por Vitalis EPS AI</h2>
+            <ul>
+                <li><strong>Altos tiempos de espera en el call center:</strong> Reducción del <strong>60%</strong> en el volumen de llamadas.</li>
+                <li><strong>Demoras en autorizaciones:</strong> Reducción de PQRS en <strong>40%</strong>.</li>
+                <li><strong>Errores en agendamiento:</strong> Reducción del <strong>70%</strong>.</li>
+                <li><strong>Falta de orientación médica:</strong> Resuelve el <strong>80%</strong> de consultas leves sin cita.</li>
+                <li><strong>Desconocimiento de derechos:</strong> Aumento del <strong>50%</strong> en resolución de quejas sin tutela.</li>
+                <li><strong>Altos costos operativos:</strong> Reducción de nómina del <strong>35%</strong>.</li>
+            </ul>
+            <h2>💰 Ahorro estimado (millones COP)</h2>
+            <ul>
+                <li>Reducción de 8 agentes → <strong>$480M/año</strong></li>
+                <li>Menos ausentismo citas → <strong>$180M/año</strong></li>
+                <li>Menos PQRS → <strong>$120M/año</strong></li>
+                <li>Automatización → <strong>$96M/año</strong></li>
+                <li>Reducción de glosas → <strong>$144M/año</strong></li>
+                <li>Prevención de tutelas → <strong>$60M/año</strong></li>
+            </ul>
+            <div class="savings-box">
+                <h3>💎 Ahorro total anual</h3>
+                <div class="amount">$1.080 millones COP</div>
+            </div>
+            <div class="illu-row">
+                <div class="illu-item"><i class="fas fa-ambulance"></i><span>Emergencias</span></div>
+                <div class="illu-item"><i class="fas fa-syringe"></i><span>Vacunación</span></div>
+                <div class="illu-item"><i class="fas fa-hospital-user"></i><span>Hospital</span></div>
+                <div class="illu-item"><i class="fas fa-capsules"></i><span>Medicinas</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEGMENTO 8: CONCLUSIONES -->
+    <div class="segment" id="seg8">
+        <div class="segment-header">
+            <div class="segment-icon"><i class="fas fa-clipboard-list"></i></div>
+            <div class="segment-title">8. Conclusiones y lecciones</div>
+        </div>
+        <div class="segment-content">
+            <h2>🛠️ Herramientas usadas</h2>
+            <p>Google AI Studio, Stitch de Google Labs, n8n, Dialogflow.</p>
+            <h2>⚠️ Dificultad principal</h2>
+            <p>Imposibilidad de compartir prototipo sin extensiones (limitación de Stitch).</p>
+            <h2>📚 Lecciones aprendidas</h2>
+            <p>Se aplicaron PHVA, Ishikawa y Pareto. La experiencia de usuario requiere facilidad de acceso.</p>
+            <div class="warning-box">
+                <i class="fas fa-lightbulb"></i> <strong>Reflexión final:</strong> Vitalis EPS AI demuestra que es posible construir un asistente avanzado de salud con IA gratuita. El valor conceptual y técnico es sólido y aplicable a EPS reales.
+            </div>
+        </div>
+    </div>
+
+    <!-- PORTADA FINAL -->
+    <div class="portada-final" id="portadaFinal">
+        <h1>🏥 VITALIS EPS AI</h1>
+        <div class="subtitulo">CHATBOT INTELIGENTE PARA SALUD Y CALIDAD HOSPITALARIA</div>
+        <p style="margin: 0 0 8px; font-weight: 500;">Proyecto de Administración de la Calidad</p>
+        <div class="estudiantes-grid">
+            <div class="estudiante-item">Juan José Giraldo Mejía</div>
+            <div class="estudiante-item">Natalia Andrea López Calle</div>
+            <div class="estudiante-item">Carlos Andrés Orejuela Córdoba</div>
+            <div class="estudiante-item">Leonardo Fabio Torres Álvarez</div>
+            <div class="estudiante-item">Santiago Muñoz Restrepo</div>
+        </div>
+        <div class="info-academica">
+            <p><i class="fas fa-chalkboard-user"></i> <strong>Profesora:</strong> Natalia Ortiz Luna</p>
+            <p><i class="fas fa-book"></i> <strong>Materia:</strong> Administración de la Calidad</p>
+            <p><i class="fas fa-university"></i> <strong>Institución:</strong> Corporación Universitaria Remington, Medellín</p>
+            <p><i class="fas fa-calendar-alt"></i> <strong>Fecha:</strong> Junio 2026</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Vitalis EPS AI · Demostración conceptual para salud y calidad hospitalaria</p>
+    <p style="margin-top: 8px;">Disponibilidad 24/7 · Basado en Calidad Total, Six Sigma, Lean Healthcare y SOGCS</p>
+</footer>
+
+<script>
+    // Animación de visibilidad
+    const segments = document.querySelectorAll('.segment');
+    const portadaFinal = document.getElementById('portadaFinal');
+    const progressBar = document.getElementById('progressBar');
+    const scrollTop = document.getElementById('scrollTop');
+    
+    function checkVisibility() {
+        segments.forEach(seg => {
+            const rect = seg.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 80) {
+                seg.classList.add('visible');
+            }
+        });
+        if (portadaFinal && portadaFinal.getBoundingClientRect().top < window.innerHeight - 80) {
+            portadaFinal.classList.add('visible');
+        }
+        
+        // Barra de progreso
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrolled = (window.scrollY / scrollHeight) * 100;
+        progressBar.style.width = scrolled + '%';
+        
+        // Botón volver arriba
+        if (window.scrollY > 300) {
+            scrollTop.classList.add('visible');
+        } else {
+            scrollTop.classList.remove('visible');
+        }
+    }
+    
+    // Menú flotante
+    const menuToggle = document.getElementById('menuToggle');
+    const floatingMenu = document.getElementById('floatingMenu');
+    
+    menuToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        floatingMenu.classList.toggle('open');
+    });
+    
+    document.addEventListener('click', () => {
+        floatingMenu.classList.remove('open');
+    });
+    
+    document.querySelectorAll('.menu-items a').forEach(link => {
+        link.addEventListener('click', () => {
+            floatingMenu.classList.remove('open');
+        });
+    });
+    
+    scrollTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    window.addEventListener('scroll', checkVisibility);
+    window.addEventListener('load', checkVisibility);
+</script>
+</body>
+</html>
